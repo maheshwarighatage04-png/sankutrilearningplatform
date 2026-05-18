@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bhasha Setu — Modern Language Bridge</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Tiro+Devanagari+Sanskrit&family=Crimson+Pro:wght@400;600&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+            --secondary-gradient: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+            --accent-gradient: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+        }
+
+        body {
+            background-color: var(--bg);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(249, 115, 22, 0.08) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(14, 165, 233, 0.08) 0px, transparent 50%),
+                radial-gradient(rgba(249, 115, 22, 0.03) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 24px 24px;
+            min-height: 100vh;
+            color: var(--text-main);
+        }
+
+        .hero-section {
+            padding: 5rem 0 3rem;
+            text-align: center;
+        }
+
+        .hero-title {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 0.75rem;
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+        }
+
+        .hero-title span {
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-family: 'Tiro Devanagari Sanskrit', serif;
+            filter: drop-shadow(0 4px 12px rgba(249, 115, 22, 0.1));
+        }
+
+        .hero-subtitle {
+            font-size: 1.25rem;
+            color: var(--text-muted);
+            max-width: 640px;
+            margin: 0 auto;
+            font-weight: 500;
+            opacity: 0.9;
+        }
+
+        /* Translator Board */
+        .translator-board {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-top: 2.5rem;
+        }
+
+        @media (max-width: 820px) {
+            .translator-board {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .lang-card {
+            background: var(--card-bg);
+            border: 2px solid var(--border);
+            border-radius: 1.5rem;
+            padding: 1.75rem;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .lang-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 4px;
+            background: var(--primary-gradient);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .lang-card:focus-within {
+            border-color: var(--primary);
+            box-shadow: 0 12px 24px -4px rgba(249, 115, 22, 0.1);
+            transform: translateY(-4px);
+        }
+
+        .lang-card:focus-within::before {
+            opacity: 1;
+        }
+
+        .lang-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.25rem;
+        }
+
+        .select-lang {
+            appearance: none;
+            background: var(--primary-light);
+            border: 2px solid var(--border);
+            border-radius: 0.75rem;
+            padding: 0.625rem 2.5rem 0.625rem 1.25rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            cursor: pointer;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23ea580c' stroke-width='3'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 0.75rem center;
+            background-size: 1.25rem;
+            transition: all 0.2s;
+        }
+
+        .select-lang:hover {
+            border-color: var(--primary);
+            background-color: #fff;
+        }
+
+        .text-area {
+            width: 100%;
+            min-height: 220px;
+            border: none;
+            resize: none;
+            font-size: 1.375rem;
+            color: var(--text-main);
+            outline: none;
+            background: transparent;
+            font-family: 'Tiro Devanagari Sanskrit', 'Inter', sans-serif;
+            line-height: 1.7;
+        }
+
+        .output-area {
+            min-height: 220px;
+            font-size: 1.375rem;
+            color: var(--text-main);
+            font-family: 'Tiro Devanagari Sanskrit', 'Inter', sans-serif;
+            line-height: 1.7;
+            white-space: pre-wrap;
+        }
+
+        .output-area.empty {
+            color: #d4d4d8;
+            font-style: italic;
+        }
+
+        .card-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem;
+            margin-top: 1.25rem;
+            padding-top: 1.25rem;
+            border-top: 1px solid var(--border);
+        }
+
+        /* Mode Selector */
+        .controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .mode-selector {
+            display: flex;
+            background: rgba(249, 115, 22, 0.05);
+            padding: 6px;
+            border-radius: 1.25rem;
+            border: 2px solid var(--border);
+        }
+
+        .mode-btn {
+            padding: 0.625rem 1.5rem;
+            border-radius: 1rem;
+            font-size: 0.9375rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            border: none;
+            background: transparent;
+        }
+
+        .mode-btn.active {
+            background: white;
+            color: var(--primary-dark);
+            box-shadow: 0 4px 12px rgba(249, 115, 22, 0.15);
+        }
+
+        /* Status & Toasts */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--text-main);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            display: none;
+            animation: slideUp 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 100;
+            font-weight: 600;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(100%) scale(0.9); opacity: 0; }
+            to { transform: translateY(0) scale(1); opacity: 1; }
+        }
+
+        /* Examples */
+        .examples-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.25rem;
+            margin-top: 1.5rem;
+        }
+
+        .example-pill {
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 1.25rem;
+            padding: 1.25rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .example-pill:hover {
+            border-color: var(--primary);
+            transform: translateY(-4px);
+            box-shadow: 0 10px 20px -5px rgba(249, 115, 22, 0.2);
+        }
+
+        .example-text {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: var(--text-main);
+        }
+
+        .example-sub {
+            font-size: 0.75rem;
+            color: var(--primary-dark);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            font-weight: 800;
+        }
+
+        /* Extra Sections */
+        .extra-panel {
+            background: white;
+            border: 2px solid var(--primary);
+            border-radius: 1.5rem;
+            padding: 2rem;
+            margin-top: 2.5rem;
+            display: none;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05);
+            animation: slideUp 0.4s;
+        }
+
+        .extra-title {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--primary-dark);
+            margin-bottom: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            border-bottom: 2px dashed var(--border);
+            padding-bottom: 0.75rem;
+        }
+
+        .extra-content {
+            font-family: 'Inter', sans-serif;
+            line-height: 1.8;
+            color: var(--text-main);
+            white-space: pre-wrap;
+            font-size: 1.1rem;
+        }
+
+        .spinner {
+            width: 2.5rem;
+            height: 2.5rem;
+            border: 4px solid var(--primary-light);
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+<nav class="nav">
+    <div class="container nav-content">
+        <a href="/" style="text-decoration: none; display: flex; align-items: center; gap: 0.75rem;">
+            <div style="background: var(--primary-gradient); color: white; width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3);">🕉️</div>
+            <span style="font-weight: 800; font-size: 1.5rem; color: var(--text-main); letter-spacing: -0.02em;">Bhasha Setu</span>
+        </a>
+        <div style="display: flex; align-items: center; gap: 1.25rem;">
+            <div style="display: flex; align-items: center; gap: 0.625rem; padding: 0.5rem 1rem; background: var(--primary-light); border: 2px solid var(--border); border-radius: 3rem; font-size: 0.875rem; color: var(--primary-dark); font-weight: 700;">
+                <div style="width: 10px; height: 10px; background: #10b981; border-radius: 50%; box-shadow: 0 0 8px #10b981;"></div>
+                {{ user }}
+            </div>
+            <a href="/logout" class="btn btn-outline" style="text-decoration: none; padding: 0.5rem 1.25rem; font-weight: 700; border-width: 2px;">Logout</a>
+        </div>
+    </div>
+</nav>
+
+<main class="container">
+    <div class="hero-section">
+        <h1 class="hero-title"><span>भाषा सेतू</span></h1>
+        <p class="hero-subtitle">Bridge the linguistic gap between Marathi, Sanskrit, and English. Dive into the world of ancient wisdom and modern connection.</p>
+    </div>
+
+    <div class="controls">
+        <div class="mode-selector">
+            <button class="mode-btn active" onclick="setMode('translate')">Translate</button>
+            <button class="mode-btn" onclick="setMode('breakdown')">Breakdown</button>
+            <button class="mode-btn" onclick="setMode('grammar')">Grammar</button>
+        </div>
+    </div>
+
+    <div class="translator-board">
+        <!-- Input Panel -->
+        <div class="lang-card">
+            <div class="lang-card-header">
+                <select class="select-lang" id="fromLang" onchange="updateLabels()">
+                    <option value="marathi">मराठी (Marathi)</option>
+                    <option value="english">English</option>
+                    <option value="sanskrit" selected>संस्कृत (Sanskrit)</option>
+                </select>
+                <span style="font-size: 0.8125rem; color: var(--text-muted); font-family: 'JetBrains Mono'; font-weight: 700;" id="charCount">0 chars</span>
+            </div>
+            <textarea class="text-area" id="inputText" placeholder="Write something here..." oninput="updateCharCount()"></textarea>
+            <div class="card-footer">
+                <button class="btn btn-outline" onclick="clearAll()">Clear</button>
+                <button class="btn btn-outline" onclick="copyText('inputText')">Copy</button>
+            </div>
+        </div>
+
+        <!-- Output Panel -->
+        <div class="lang-card">
+            <div class="lang-card-header">
+                <select class="select-lang" id="toLang" onchange="updateLabels()">
+                    <option value="marathi" selected>मराठी (Marathi)</option>
+                    <option value="english">English</option>
+                    <option value="sanskrit">संस्कृत (Sanskrit)</option>
+                </select>
+                <span style="font-size: 0.8125rem; color: var(--text-muted); font-family: 'JetBrains Mono'; font-weight: 700;" id="outCharCount"></span>
+            </div>
+            <div class="output-area empty" id="outputArea">Translation will appear here...</div>
+            <div class="card-footer">
+                <button class="btn btn-outline" onclick="speakOutput()">Speak</button>
+                <button class="btn btn-outline" onclick="copyOutput()">Copy</button>
+            </div>
+        </div>
+    </div>
+
+    <div style="display: flex; justify-content: center; margin-top: 3rem;">
+        <button class="btn btn-primary" style="padding: 1.25rem 4rem; font-size: 1.25rem; font-weight: 800; border-radius: 1.5rem; background: var(--primary-gradient); box-shadow: 0 12px 24px -6px rgba(249, 115, 22, 0.4);" id="translateBtn" onclick="doTranslate()">
+            Translate Now ✧
+        </button>
+    </div>
+
+    <div id="errorBox" style="display:none; background: #fee2e2; border: 2px solid #ef4444; color: #b91c1c; padding: 1.25rem; border-radius: 1rem; margin-top: 2rem; font-weight: 600;"></div>
+
+    <!-- Extra Information Panel -->
+    <div id="extraPanel" class="extra-panel">
+        <div class="extra-title" id="extraTitle"></div>
+        <div class="extra-content" id="extraContent"></div>
+    </div>
+
+    <!-- Quick Examples -->
+    <div style="margin-top: 5rem;">
+        <div style="display: flex; align-items: center; gap: 1.5rem; margin-bottom: 2rem;">
+            <h3 style="font-weight: 800; color: var(--text-main); font-size: 1.5rem;">Explore Examples</h3>
+            <div style="flex: 1; height: 2px; background: var(--border); border-radius: 2px;"></div>
+        </div>
+        <div class="examples-grid" id="examplesGrid"></div>
+    </div>
+</main>
+
+<footer style="margin-top: 6rem; padding: 4rem 0; border-top: 2px solid var(--border); text-align: center; background: rgba(249, 115, 22, 0.02);">
+    <p style="font-family: 'Tiro Devanagari Sanskrit'; font-size: 1.5rem; color: var(--primary-dark); font-weight: 600;">सत्यं वद · धर्मं चर</p>
+    <p style="font-size: 0.9375rem; color: var(--text-muted); margin-top: 0.75rem; font-weight: 600;">© 2024 Bhasha Setu Language Bridge. Crafted with spiritual precision.</p>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let mode = 'translate';
+let lastOutput = '';
+
+const EXAMPLES = [
+    {text:'नमस्कार! आपण कसे आहात?', lang:'marathi', label:'Marathi'},
+    {text:'विद्या ददाति विनयम्', lang:'sanskrit', label:'Sanskrit'},
+    {text:'Knowledge is power.', lang:'english', label:'English'},
+    {text:'माझे नाव राहुल आहे.', lang:'marathi', label:'Marathi'},
+    {text:'सर्वे भवन्तु सुखिनः', lang:'sanskrit', label:'Sanskrit'},
+    {text:'Where is the library?', lang:'english', label:'English'},
+];
+
+function updateCharCount() {
+    const val = document.getElementById('inputText').value;
+    document.getElementById('charCount').textContent = `${val.length} chars`;
+}
+
+function setMode(m) {
+    mode = m;
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.textContent.toLowerCase().includes(m));
+    });
+    document.getElementById('extraPanel').style.display = 'none';
+}
+
+function renderExamples() {
+    const grid = document.getElementById('examplesGrid');
+    grid.innerHTML = EXAMPLES.map(e => `
+        <div class="example-pill" onclick="loadExample('${e.text}', '${e.lang}')">
+            <div class="example-text">${e.text}</div>
+            <div class="example-sub">${e.label}</div>
+        </div>
+    `).join('');
+}
+
+function loadExample(text, lang) {
+    document.getElementById('fromLang').value = lang;
+    document.getElementById('inputText').value = text;
+    updateCharCount();
+    const to = lang === 'sanskrit' ? 'marathi' : 'sanskrit';
+    document.getElementById('toLang').value = to;
+    showToast('✨ Example loaded');
+}
+
+function clearAll() {
+    document.getElementById('inputText').value = '';
+    document.getElementById('outputArea').innerHTML = 'Translation will appear here...';
+    document.getElementById('outputArea').classList.add('empty');
+    document.getElementById('charCount').textContent = '0 chars';
+    document.getElementById('outCharCount').textContent = '';
+    document.getElementById('extraPanel').style.display = 'none';
+    lastOutput = '';
+}
+
+function copyText(id) {
+    const el = document.getElementById(id);
+    const text = el.value || el.textContent;
+    if (text && text !== 'Translation will appear here...') {
+        navigator.clipboard.writeText(text);
+        showToast('📋 Copied to clipboard');
+    }
+}
+
+function copyOutput() {
+    if (lastOutput) {
+        navigator.clipboard.writeText(lastOutput);
+        showToast('📋 Translation copied');
+    }
+}
+
+function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.style.display = 'block';
+    setTimeout(() => { toast.style.display = 'none'; }, 3000);
+}
+
+function speakOutput() {
+    if (!lastOutput) return;
+    const to = document.getElementById('toLang').value;
+    const codes = {marathi: 'mr-IN', english: 'en-US', sanskrit: 'hi-IN'};
+    const u = new SpeechSynthesisUtterance(lastOutput);
+    u.lang = codes[to] || 'en-US';
+    speechSynthesis.speak(u);
+    showToast('🔊 Speaking...');
+}
+
+async function doTranslate() {
+    const text = document.getElementById('inputText').value.trim();
+    if (!text) { showToast('⚠️ Please enter text'); return; }
+    
+    const from = document.getElementById('fromLang').value;
+    const to = document.getElementById('toLang').value;
+    if (from === to) { showToast('⚠️ Select different languages'); return; }
+
+    const btn = document.getElementById('translateBtn');
+    const out = document.getElementById('outputArea');
+    
+    btn.disabled = true;
+    btn.innerHTML = '<div class="spinner" style="width: 1.5rem; height: 1.5rem; border-width: 3px;"></div> Translating...';
+    out.innerHTML = '<div style="display: flex; justify-content: center; padding: 3rem;"><div class="spinner"></div></div>';
+    out.classList.remove('empty');
+    
+    document.getElementById('errorBox').style.display = 'none';
+    document.getElementById('extraPanel').style.display = 'none';
+
+    try {
+        const res = await fetch('/translate', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({text, from_lang: from, to_lang: to, mode})
+        });
+        const data = await res.json();
+
+        if (data.error) {
+            document.getElementById('errorBox').textContent = data.error;
+            document.getElementById('errorBox').style.display = 'block';
+            out.innerHTML = 'Error occurred.';
+        } else {
+            lastOutput = data.translation;
+            out.textContent = data.translation;
+            document.getElementById('outCharCount').textContent = `${data.translation.length} chars`;
+            
+            if (data.extra) {
+                document.getElementById('extraTitle').innerHTML = `<span>${mode === 'breakdown' ? '📜 Word Breakdown' : '⚙️ Grammar Notes'}</span>`;
+                document.getElementById('extraContent').textContent = data.extra;
+                document.getElementById('extraPanel').style.display = 'block';
+            }
+        }
+    } catch (e) {
+        document.getElementById('errorBox').textContent = 'Network error. Please check your connection.';
+        document.getElementById('errorBox').style.display = 'block';
+        out.innerHTML = 'Error occurred.';
+    } finally {
+        btn.disabled = false;
+        btn.textContent = 'Translate Now ✧';
+    }
+}
+
+function updateLabels() {} // Kept for compatibility
+
+renderExamples();
+</script>
+</body>
+</html>

@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bhasha Setu — Sign In</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Tiro+Devanagari+Sanskrit&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        body {
+            background-color: var(--bg);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(249, 115, 22, 0.08) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(14, 165, 233, 0.08) 0px, transparent 50%),
+                radial-gradient(rgba(249, 115, 22, 0.03) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 24px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 480px;
+            background: white;
+            padding: 3rem;
+            border-radius: 2rem;
+            border: 2px solid var(--border);
+            box-shadow: 0 25px 50px -12px rgba(249, 115, 22, 0.15);
+            animation: fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 6px;
+            background: linear-gradient(90deg, #f97316, #8b5cf6, #0ea5e9);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(2rem) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .card-header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .logo {
+            background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+            color: white;
+            width: 56px;
+            height: 56px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.75rem;
+            margin: 0 auto 1.25rem;
+            box-shadow: 0 8px 16px rgba(249, 115, 22, 0.3);
+        }
+
+        .title {
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .subtitle {
+            font-size: 1rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.9375rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 0.625rem;
+        }
+
+        .input-colorful {
+            background: var(--primary-light);
+            border-width: 2px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .input-colorful:focus {
+            background: white;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.1);
+        }
+
+        .btn-colorful {
+            background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+            width: 100%;
+            margin-top: 1rem;
+            padding: 1rem;
+            font-size: 1.125rem;
+            font-weight: 800;
+            box-shadow: 0 10px 20px -5px rgba(249, 115, 22, 0.4);
+            border-radius: 1.25rem;
+        }
+
+        .btn-colorful:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 25px -5px rgba(249, 115, 22, 0.5);
+        }
+
+        .footer-link {
+            text-align: center;
+            margin-top: 2rem;
+            font-size: 0.9375rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .footer-link a {
+            color: var(--primary-dark);
+            font-weight: 800;
+            text-decoration: none;
+            padding-bottom: 2px;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .footer-link a:hover {
+            border-color: var(--primary);
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 1rem;
+            margin-bottom: 1.5rem;
+            font-size: 0.9375rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .alert-error {
+            background: #fee2e2;
+            border: 2px solid #fecaca;
+            color: #b91c1c;
+        }
+
+        .alert-success {
+            background: #ecfdf5;
+            border: 2px solid #d1fae5;
+            color: #047857;
+        }
+    </style>
+</head>
+<body>
+
+<div class="login-card">
+    <div class="card-header">
+        <div class="logo">🕉️</div>
+        <h1 class="title">Bhasha Setu</h1>
+        <p class="subtitle">Enter the bridge of languages</p>
+    </div>
+
+    {% if error %}
+    <div class="alert alert-error">
+        <span>⚠️</span> {{ error }}
+    </div>
+    {% endif %}
+
+    {% if msg %}
+    <div class="alert alert-success">
+        <span>✅</span> {{ msg }}
+    </div>
+    {% endif %}
+
+    <form method="POST">
+        <div class="form-group">
+            <label for="email">Email Address</label>
+            <input type="email" name="email" id="email" class="input input-colorful" placeholder="name@example.com" required>
+        </div>
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" name="password" id="password" class="input input-colorful" placeholder="••••••••" required>
+        </div>
+        
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem;">
+            <label style="display: flex; align-items: center; gap: 0.625rem; font-size: 0.875rem; color: var(--text-muted); cursor: pointer; font-weight: 700;">
+                <input type="checkbox" style="width: 1.125rem; height: 1.125rem; border-radius: 0.375rem; border: 2px solid var(--border); accent-color: var(--primary);">
+                Remember me
+            </label>
+            <a href="#" style="font-size: 0.875rem; color: var(--primary-dark); text-decoration: none; font-weight: 700;">Forgot password?</a>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-colorful">Sign In ✧</button>
+    </form>
+
+    <p class="footer-link">
+        New here? <a href="/register">Create an account</a>
+    </p>
+</div>
+
+</body>
+</html>
